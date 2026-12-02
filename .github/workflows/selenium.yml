@@ -35,13 +35,31 @@ jobs:
         env:
           HEADLESS: 'true'
 
-      - name: Récupérer l'historique du rapport
+      - name: Vérifier si un historique existe
+        id: historique
         if: always() && hashFiles('target/allure-results/*') != ''
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages > /dev/null; then
+            echo "existe=true" >> "$GITHUB_OUTPUT"
+          else
+            code=$?
+            if [ "$code" -eq 2 ]; then
+              echo "existe=false" >> "$GITHUB_OUTPUT"
+            else
+              exit "$code"
+            fi
+          fi
+
+      - name: Récupérer l'historique du rapport
+        if: always() && steps.historique.outputs.existe == 'true'
         uses: actions/checkout@v4
-        continue-on-error: true
         with:
           ref: gh-pages
           path: gh-pages
+
+      - name: Exclure les données Git de l'historique
+        if: always() && steps.historique.outputs.existe == 'true'
+        run: rm -rf gh-pages/.git
 
       - name: Générer le rapport Allure
         if: always() && hashFiles('target/allure-results/*') != ''
