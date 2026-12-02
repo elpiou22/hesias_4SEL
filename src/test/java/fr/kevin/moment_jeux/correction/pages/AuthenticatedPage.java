@@ -2,6 +2,7 @@ package fr.kevin.moment_jeux.correction.pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import io.qameta.allure.Step;
 
 public class AuthenticatedPage extends BasePage{
     private final By loggedUser = By.cssSelector("a.logged-user");
@@ -17,12 +18,14 @@ public class AuthenticatedPage extends BasePage{
     }
 
     // Clique sur le bouton de déconnexion
+    @Step("Se déconnecter")
     public LoginPage logout(){
         click(logoutButton);
         return new LoginPage(driver);
     }
 
     // Clique sur le pseudo de l'utilisateur connecté
+    @Step("Ouvrir le profil utilisateur")
     public void openProfile(){
         click(loggedUser);
     }

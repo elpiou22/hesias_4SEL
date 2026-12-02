@@ -2,6 +2,9 @@ package fr.kevin.moment_jeux.correction.pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter;
 
 public class RegisterPage extends BasePage {
 
@@ -15,12 +18,14 @@ public class RegisterPage extends BasePage {
         super(driver);
     }
 
+    @Step("Ouvrir la page d'inscription")
     public RegisterPage open() {
         goTo(REGISTER_URL);
         return this;
     }
 
-    public LoginPage registerAs(String login, String pwd, String birthedAt, String email) {
+    @Step("Créer un compte pour {login}")
+    public LoginPage registerAs(String login, @Param(mode = Parameter.Mode.MASKED) String pwd, String birthedAt, String email) {
         type(nickname, login);
         type(password, pwd);
         type(this.birthedAt, birthedAt);
@@ -30,7 +35,8 @@ public class RegisterPage extends BasePage {
     }
 
     // Remplit les quatre champs
-    public RegisterPage fillForm(String nickname, String email, String birthDate, String password){
+    @Step("Remplir le formulaire d'inscription pour {nickname}")
+    public RegisterPage fillForm(String nickname, String email, String birthDate, @Param(mode = Parameter.Mode.MASKED) String password){
         type(this.nickname, nickname);
         type(this.email, email);
         type(this.birthedAt, birthDate);
@@ -39,12 +45,14 @@ public class RegisterPage extends BasePage {
     }
 
     // Envoie un formulaire valide
+    @Step("Envoyer le formulaire d'inscription")
     public LoginPage submit(){
         click(submit);
         return new LoginPage(driver);
     }
 
     // Envoie un formulaire invalide
+    @Step("Préparer le formulaire d'inscription invalide")
     public RegisterPage submitExpectingErrors(){
         return fillForm("test", "test", "10102000", "test");
     }

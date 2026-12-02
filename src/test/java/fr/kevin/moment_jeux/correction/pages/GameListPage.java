@@ -2,6 +2,7 @@ package fr.kevin.moment_jeux.correction.pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import io.qameta.allure.Step;
 
 import java.util.List;
 
@@ -21,6 +22,7 @@ public class GameListPage extends AuthenticatedPage {
         super(driver);
     }
 
+    @Step("Ouvrir la liste des jeux")
     public GameListPage open() {
         goTo(GAME_PATH);
         return this;

@@ -7,10 +7,19 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import io.qameta.allure.Description;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 
+@Feature("Connexion")
 public class LoginTest extends BaseTest {
 
     @Test // 1.2
+    @Story("Vérifie que la page de login est affichée.")
+    @Severity(SeverityLevel.BLOCKER)
+    //@Description("Vérifie que la page de login est affichée.")
     public void testLoginPageIsDisplayed() {
         String title = new LoginPage(driver)
                 .open()
@@ -20,6 +29,9 @@ public class LoginTest extends BaseTest {
     }
 
     @Test // 1.3
+    @Story("Vérifie que la page de jeux redirige vers la page de login.")
+    @Severity(SeverityLevel.BLOCKER)
+    //@Description("Vérifie que la page de jeux redirige vers la page de login.")
     public void testGamesPageRedirectsToLogin() {
         new GameListPage(driver).open();
 
@@ -27,6 +39,9 @@ public class LoginTest extends BaseTest {
     }
 
     @Test // 1.4
+    @Story("Vérifie que depuis /inscription, le retour en arrière amène sur /login puis que le retour en avant amène sur /inscrition.")
+    @Severity(SeverityLevel.BLOCKER)
+    //@Description("Vérifie que depuis /inscription, le retour en arrière amène sur /login puis que le retour en avant amène sur /inscrition.")
     public void testNavigateBackToLogin() {
         new LoginPage(driver).open();
         RegisterPage rp = new RegisterPage(driver).open();
@@ -57,6 +72,8 @@ public class LoginTest extends BaseTest {
     }
 
     @Test // 3.2
+    @Severity(SeverityLevel.BLOCKER)
+    @Story("Vérifie que jacklynhyde peut se connecter avec son pseudo.")
     public void testLoginAsGamer() {
         String loggedUser = new LoginPage(driver)
                 .open()
@@ -67,6 +84,8 @@ public class LoginTest extends BaseTest {
     }
 
     @Test // 3.3
+    @Severity(SeverityLevel.BLOCKER)
+    @Story("Vérifie que la connexion fonctionne avec de bons identifiants.")
     public void testLoginWithEmail() {
         String loggedUser = new LoginPage(driver)
                 .open()
@@ -77,10 +96,11 @@ public class LoginTest extends BaseTest {
     }
 
     @Test // 3.4
+    @Severity(SeverityLevel.BLOCKER)
+    @Story("Vérifie que la connexion est refusée avec de mauvais identifiants.")
     public void testLoginWithWrongPassword() {
         LoginPage lp = new LoginPage(driver)
                 .open();
-
         lp.loginExpectingError("admin", "12345");
 
         assertTrue(lp.isExpectedUrl("error"));
@@ -88,6 +108,8 @@ public class LoginTest extends BaseTest {
     }
 
     @Test // 3.6
+    @Severity(SeverityLevel.BLOCKER)
+    @Story("Vérifie que la déconnexion fonctionne une fois connectée.")
     public void testLogout() {
         LoginPage lp = new LoginPage(driver)
                 .open()

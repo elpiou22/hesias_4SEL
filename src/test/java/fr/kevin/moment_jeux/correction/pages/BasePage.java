@@ -1,14 +1,17 @@
 package fr.kevin.moment_jeux.correction.pages;
 
 import fr.kevin.moment_jeux.correction.utils.TestConfig;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.Select;
 
 import java.time.Duration;
+import java.util.List;
 
 public abstract class BasePage {
 
@@ -16,6 +19,8 @@ public abstract class BasePage {
     protected static final String LOGIN_URL = BASE_URL + "/login";
     protected static final String GAME_URL = BASE_URL + "/jeu";
     protected static final String REGISTER_URL = BASE_URL + "/inscription";
+    protected static final String GAME_PATH = "/jeu";
+    protected static final String NEW_GAME_PATH = GAME_PATH + "/nouveau";
     private final By flashMessage = By.cssSelector(".alert");
 
     protected WebDriver driver;
@@ -27,7 +32,7 @@ public abstract class BasePage {
     }
 
     protected void goTo(String path) {
-        driver.get(path);
+        driver.get(path.startsWith("http://") || path.startsWith("https://") ? path : BASE_URL + path);
     }
 
     protected WebElement waitVisible(By locator) {
@@ -64,12 +69,75 @@ public abstract class BasePage {
         return wait.until(ExpectedConditions.urlContains(url));
     }
 
+    @Step("Revenir à la page précédente")
     public void back() {
         driver.navigate().back();
     }
 
+    @Step("Avancer dans l'historique du navigateur")
     public void forward() {
         driver.navigate().forward();
+    }
+
+    protected List<String> getTexts(By locator) {
+        return driver.findElements(locator).stream().map(WebElement::getText).toList();
+    }
+
+    protected boolean isPresent(By locator) {
+        return !driver.findElements(locator).isEmpty();
+    }
+
+    protected boolean isDisplayed(By locator) {
+        return driver.findElements(locator).stream().anyMatch(WebElement::isDisplayed);
+    }
+
+    protected void waitInvisibility(By locator) {
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(locator));
+    }
+
+    protected void waitTitleIs(String title) {
+        wait.until(ExpectedConditions.titleIs(title));
+    }
+
+    protected void waitStalenessOf(WebElement element) {
+        wait.until(ExpectedConditions.stalenessOf(element));
+    }
+
+    protected void clickAndWaitReload(By locator) {
+        WebElement page = driver.findElement(By.tagName("html"));
+        click(locator);
+        waitStalenessOf(page);
+    }
+
+    protected void selectByText(By locator, String text) {
+        new Select(waitVisible(locator)).selectByVisibleText(text);
+    }
+
+    protected void deselectByText(By locator, String text) {
+        new Select(waitVisible(locator)).deselectByVisibleText(text);
+    }
+
+    protected String getSelectedText(By locator) {
+        return new Select(waitVisible(locator)).getFirstSelectedOption().getText();
+    }
+
+    protected List<String> getSelectedTexts(By locator) {
+        return new Select(waitVisible(locator)).getAllSelectedOptions().stream().map(WebElement::getText).toList();
+    }
+
+    protected void switchToNewTab() {
+        String currentTab = driver.getWindowHandle();
+        wait.until(ExpectedConditions.numberOfWindowsToBe(2));
+        for (String handle : driver.getWindowHandles()) {
+            if (!handle.equals(currentTab)) {
+                driver.switchTo().window(handle);
+                return;
+            }
+        }
+    }
+
+    public String getPageTitle() {
+        return driver.getTitle();
     }
 
     // Renvoie le texte du message affiché en haut de page

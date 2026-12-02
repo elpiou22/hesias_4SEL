@@ -2,6 +2,9 @@ package fr.kevin.moment_jeux.correction.pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter;
 
 public class LoginPage extends BasePage {
 
@@ -17,13 +20,15 @@ public class LoginPage extends BasePage {
     }
 
     // 	Ouvre /login
+    @Step("Ouvrir la page de connexion")
     public LoginPage open() {
         goTo(LOGIN_URL);
         return this;
     }
 
     // Se connecte en cliquant sur le bouton
-    public HomePage loginAs(String login, String pwd) {
+    @Step("Se connecter avec le pseudo ou l'email {login}")
+    public HomePage loginAs(String login, @Param(mode = Parameter.Mode.MASKED) String pwd) {
         type(username, login);
         type(password, pwd);
         click(buttonSubmit);
@@ -31,7 +36,8 @@ public class LoginPage extends BasePage {
     }
 
     // Se connecte en validant avec la touche Entrée
-    public HomePage loginWithEnter(String login, String pwd){
+    @Step("Se connecter avec {login} en appuyant sur Entrée")
+    public HomePage loginWithEnter(String login, @Param(mode = Parameter.Mode.MASKED) String pwd){
         type(username, login);
         type(password, pwd);
         keyEnter(buttonSubmit);
@@ -39,7 +45,8 @@ public class LoginPage extends BasePage {
     }
 
     // Tente de se connecter avec de mauvais identifiants
-    public LoginPage loginExpectingError(String login, String pwd){
+    @Step("Tenter une connexion avec {login} et attendre une erreur")
+    public LoginPage loginExpectingError(String login, @Param(mode = Parameter.Mode.MASKED) String pwd){
         type(username, login);
         type(password, pwd);
         keyEnter(buttonSubmit);
@@ -72,6 +79,7 @@ public class LoginPage extends BasePage {
     }
 
     // Clique sur le lien "S'inscrire"
+    @Step("Ouvrir la page d'inscription depuis la connexion")
     public RegisterPage goToRegister() {
         click(registerLink);
         return new RegisterPage(driver);
