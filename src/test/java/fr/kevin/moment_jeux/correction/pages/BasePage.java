@@ -4,6 +4,7 @@ import fr.kevin.moment_jeux.correction.utils.TestConfig;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -11,6 +12,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.support.ui.Select;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public abstract class BasePage {
@@ -62,6 +65,16 @@ public abstract class BasePage {
         WebElement field = waitVisible(locator);
         field.clear();
         field.sendKeys(text);
+    }
+
+    protected void typeDate(By locator, String date) {
+        LocalDate parsed = date.matches("\\d{8}")
+                ? LocalDate.parse(date, DateTimeFormatter.ofPattern("ddMMuuuu"))
+                : LocalDate.parse(date);
+        WebElement field = waitVisible(locator);
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('input', {bubbles:true})); arguments[0].dispatchEvent(new Event('change', {bubbles:true}));",
+                field, parsed.toString());
     }
 
     public String getText(By locator) {

@@ -76,3 +76,73 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: allure-history
+
+  grid:
+    name: Grid (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Démarrer et initialiser la base de test
+        run: |
+          make up
+          make db-test
+
+      - name: Démarrer la Grid
+        env:
+          BROWSER: ${{ matrix.browser }}
+          GRID_CHROME_SESSIONS: '2'
+          GRID_FIREFOX_SESSIONS: '2'
+        run: docker compose -p momentjeux-grid -f grid.yaml up -d hub "$BROWSER"
+
+      - name: Attendre que le navigateur soit disponible
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          deadline=$((SECONDS + 180))
+          until curl -fsS http://localhost:4444/status 2>/dev/null | python3 -c '
+          import json, sys
+          value = json.load(sys.stdin)["value"]
+          browser = sys.argv[1]
+          available = any(node["availability"] == "UP" and any(
+              slot["stereotype"]["browserName"] == browser
+              for slot in node["slots"]
+          ) for node in value["nodes"])
+          sys.exit(0 if value["ready"] and available else 1)
+          ' "$BROWSER" 2>/dev/null; do
+            if (( SECONDS >= deadline )); then
+              echo "La Grid ou le navigateur $BROWSER ne sont pas prêts."
+              docker compose -p momentjeux-grid -f grid.yaml logs
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Lancer les tests sur la Grid
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: make grid-test BROWSER="$BROWSER" GRID_THREADS=2
+
+      - name: Télécharger les résultats Allure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-grid-${{ matrix.browser }}
+          path: target/allure-results/
+          if-no-files-found: warn
+
+      # Les trois jobs ne publient pas sur gh-pages : leurs écritures simultanées
+      # sur la même branche pourraient se concurrencer et écraser les rapports.
+      # Seul le job test publie ; les résultats Grid sont conservés en artefacts.

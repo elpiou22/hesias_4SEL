@@ -17,3 +17,17 @@ services:
       LANG: fr_FR.UTF-8
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+  firefox:
+    image: selenium/node-firefox:4.54.0-20261124
+    shm_size: 2gb
+    depends_on:
+      - hub
+    environment:
+      SE_EVENT_BUS_HOST: hub
+      SE_NODE_MAX_SESSIONS: ${GRID_FIREFOX_SESSIONS:-2}
+      SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'
+      LANGUAGE: fr_FR:fr
+      LANG: fr_FR.UTF-8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

@@ -99,14 +99,20 @@ make grid-up
 make db-test              # réinitialise la base de test
 make grid-login           # LoginTest, sans parallélisme
 make grid-test GRID_THREADS=4
+make grid-test BROWSER=firefox GRID_THREADS=4
 make grid-down
 ```
 
 La console est disponible sur http://localhost:4444. La Grid utilise quatre
-sessions Chrome par défaut ; pour expérimenter avec deux places, démarrer avec
-`GRID_CHROME_SESSIONS=2 make grid-up`. Les commandes de test configurent
+sessions Chrome et deux sessions Firefox par défaut ; pour expérimenter avec
+deux places Chrome, démarrer avec `GRID_CHROME_SESSIONS=2 make grid-up`.
+Le navigateur par défaut est Chrome ; `BROWSER=firefox` sélectionne Firefox.
+Les commandes de test configurent
 `GRID_URL`, `BASE_URL` et IPv4 pour Docker Desktop avec WSL. Sans `GRID_URL`,
-les tests continuent à utiliser Chrome local.
+les tests utilisent le navigateur local choisi, qui doit être installé.
+Le rapport Allure indique le navigateur, sa version et l'adresse de la Grid.
+Pour obtenir un rapport correspondant à une seule exécution, effacer les anciens
+résultats générés avant de relancer les tests avec `./mvnw clean`.
 
 Mesures relevées le 3 décembre, avec la suite actuelle de 11 tests (durée
 totale Maven, démarrage de Spring et éventuelle compilation compris) :
@@ -120,3 +126,18 @@ totale Maven, démarrage de Spring et éventuelle compilation compris) :
 Avec deux places pour quatre demandes, deux sessions occupent la Grid et les
 autres attendent dans la file. Ces mesures individuelles incluent le coût de
 démarrage et ne suffisent pas à comparer précisément les performances.
+
+Le workflow GitHub Actions exécute aussi les tests sur la Grid avec une matrice
+Chrome/Firefox. Chaque job Grid fournit un artefact `allure-results-grid-<navigateur>` ;
+seul le job sans Grid publie sur GitHub Pages.
+
+Durées CI à relever après le prochain lancement dans l'onglet Actions :
+
+| Job | Durée |
+|-----|-------|
+| Sans Grid | À relever |
+| Grid Chrome | À relever |
+| Grid Firefox | À relever |
+
+La durée totale inclut l'installation, le démarrage des conteneurs et des
+tests : le parallélisme ne garantit donc pas à lui seul un job plus rapide.

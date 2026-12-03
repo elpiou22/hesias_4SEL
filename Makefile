@@ -54,9 +54,10 @@ grid-down:
 GRID_URL ?= http://localhost:4444
 GRID_BASE_URL ?= http://host.docker.internal:8082
 GRID_THREADS ?= 1
+BROWSER ?= chrome
 
 grid-login:
-	JAVA_TOOL_OPTIONS="-Djava.net.preferIPv4Stack=true" GRID_URL="$(GRID_URL)" BASE_URL="$(GRID_BASE_URL)" ./mvnw -Dtest=LoginTest -Djunit.jupiter.execution.parallel.enabled=false test
+	JAVA_TOOL_OPTIONS="-Djava.net.preferIPv4Stack=true" GRID_URL="$(GRID_URL)" BASE_URL="$(GRID_BASE_URL)" BROWSER="$(BROWSER)" ./mvnw -Dtest=LoginTest -Djunit.jupiter.execution.parallel.enabled=false test
 
 grid-test:
-	JAVA_TOOL_OPTIONS="-Djava.net.preferIPv4Stack=true" GRID_URL="$(GRID_URL)" BASE_URL="$(GRID_BASE_URL)" ./mvnw $(if $(filter 1,$(GRID_THREADS)),-Djunit.jupiter.execution.parallel.enabled=false,-Djunit.jupiter.execution.parallel.enabled=true -Djunit.jupiter.execution.parallel.config.fixed.parallelism=$(GRID_THREADS) -Djunit.jupiter.execution.parallel.config.fixed.max-pool-size=$(GRID_THREADS)) test
+	JAVA_TOOL_OPTIONS="-Djava.net.preferIPv4Stack=true" GRID_URL="$(GRID_URL)" BASE_URL="$(GRID_BASE_URL)" BROWSER="$(BROWSER)" ./mvnw $(if $(filter 1,$(GRID_THREADS)),-Djunit.jupiter.execution.parallel.enabled=false,-Djunit.jupiter.execution.parallel.enabled=true -Djunit.jupiter.execution.parallel.config.fixed.parallelism=$(GRID_THREADS) -Djunit.jupiter.execution.parallel.config.fixed.max-pool-size=$(GRID_THREADS)) test

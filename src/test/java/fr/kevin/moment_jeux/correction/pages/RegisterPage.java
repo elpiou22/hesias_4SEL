@@ -29,7 +29,7 @@ public class RegisterPage extends BasePage {
     public LoginPage registerAs(String login, @Param(mode = Parameter.Mode.MASKED) String pwd, String birthedAt, String email) {
         type(nickname, login);
         type(password, pwd);
-        type(this.birthedAt, birthedAt);
+        typeDate(this.birthedAt, birthedAt);
         type(this.email, email);
         click(submit);
         return new LoginPage(driver);
@@ -40,7 +40,7 @@ public class RegisterPage extends BasePage {
     public RegisterPage fillForm(String nickname, String email, String birthDate, @Param(mode = Parameter.Mode.MASKED) String password){
         type(this.nickname, nickname);
         type(this.email, email);
-        type(this.birthedAt, birthDate);
+        typeDate(this.birthedAt, birthDate);
         type(this.password, password);
         return this;
     }
