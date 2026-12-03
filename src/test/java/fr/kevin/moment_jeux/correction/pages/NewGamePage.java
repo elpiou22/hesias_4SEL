@@ -1,6 +1,7 @@
 package fr.kevin.moment_jeux.correction.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 
 import java.util.List;
@@ -102,6 +103,9 @@ public class NewGamePage extends AuthenticatedPage {
     }
 
     public NewGamePage submitExpectingErrors() {
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({behavior: 'instant', block: 'center'});",
+                waitVisible(submitButton));
         clickAndWaitReload(submitButton);
         return this;
     }
