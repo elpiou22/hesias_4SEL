@@ -15,13 +15,20 @@ import java.util.List;
 
 public abstract class BasePage {
 
-    protected static final String BASE_URL = "http://localhost:" + TestConfig.get("server.port");
+    protected static final String BASE_URL = baseUrl();
     protected static final String LOGIN_URL = BASE_URL + "/login";
     protected static final String GAME_URL = BASE_URL + "/jeu";
     protected static final String REGISTER_URL = BASE_URL + "/inscription";
     protected static final String GAME_PATH = "/jeu";
     protected static final String NEW_GAME_PATH = GAME_PATH + "/nouveau";
     private final By flashMessage = By.cssSelector(".alert");
+
+    private static String baseUrl() {
+        String configured = System.getenv("BASE_URL");
+        return configured == null || configured.isBlank()
+                ? "http://localhost:" + TestConfig.get("server.port")
+                : configured.replaceFirst("/+$", "");
+    }
 
     protected WebDriver driver;
     private final WebDriverWait wait;

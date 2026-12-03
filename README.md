@@ -91,3 +91,32 @@ Voici deux comptes :
 | `make logs`    | affiche les logs                                      |
 | `make db`      | réimporte le dump SQL dans la base existante          |
 | `make reset`   | supprime les données et repart d'une base propre      |
+
+### Selenium Grid
+
+```bash
+make grid-up
+make db-test              # réinitialise la base de test
+make grid-login           # LoginTest, sans parallélisme
+make grid-test GRID_THREADS=4
+make grid-down
+```
+
+La console est disponible sur http://localhost:4444. La Grid utilise quatre
+sessions Chrome par défaut ; pour expérimenter avec deux places, démarrer avec
+`GRID_CHROME_SESSIONS=2 make grid-up`. Les commandes de test configurent
+`GRID_URL`, `BASE_URL` et IPv4 pour Docker Desktop avec WSL. Sans `GRID_URL`,
+les tests continuent à utiliser Chrome local.
+
+Mesures relevées le 3 décembre, avec la suite actuelle de 11 tests (durée
+totale Maven, démarrage de Spring et éventuelle compilation compris) :
+
+| Mode | Threads | Places Chrome | Durée |
+|------|---------|---------------|-------|
+| Grid | 1 | 2 | 1 min 05 s |
+| Grid | 4 | 2 | 1 min 39 s |
+| Grid | 4 | 4 | 1 min 29 s |
+
+Avec deux places pour quatre demandes, deux sessions occupent la Grid et les
+autres attendent dans la file. Ces mesures individuelles incluent le coût de
+démarrage et ne suffisent pas à comparer précisément les performances.

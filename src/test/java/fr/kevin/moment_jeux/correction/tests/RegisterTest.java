@@ -12,6 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Feature("Inscription")
 public class RegisterTest extends BaseTest {
 
-    private static final String NICKNAME = "gamer123";
     private static final String PASSWORD = "gamer123";
+    private String createdNickname;
 
     @Autowired
     private UserRepository userRepository;
@@ -29,7 +30,9 @@ public class RegisterTest extends BaseTest {
     @Override
     public void tearDown() {
         try {
-            userRepository.findByNickname(NICKNAME).ifPresent(userRepository::delete);
+            if (createdNickname != null) {
+                userRepository.findByNickname(createdNickname).ifPresent(userRepository::delete);
+            }
         } finally {
             super.tearDown();
         }
@@ -40,11 +43,12 @@ public class RegisterTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Description("Vérifie la création d'un compte joueur et la connexion avec ce compte.")
     public void testRegisterNewGamer() {
+        createdNickname = "gamer_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         LoginPage lp = new RegisterPage(driver)
                 .open()
                 .fillForm(
-                    NICKNAME,
-                    "gamer123@gmail.com",
+                    createdNickname,
+                    createdNickname + "@example.com",
                     "10102000",
                     PASSWORD
                 )
@@ -52,10 +56,10 @@ public class RegisterTest extends BaseTest {
 
         assertTrue(lp.getFlashMessage().contains("Votre compte a été créé avec succès !"));
 
-        String loggedUser = lp.loginAs(NICKNAME, PASSWORD)
+        String loggedUser = lp.loginAs(createdNickname, PASSWORD)
                 .getLoggedUserName();
 
-        assertTrue(loggedUser.contains(NICKNAME));
+        assertTrue(loggedUser.contains(createdNickname));
     }
 
     @Test

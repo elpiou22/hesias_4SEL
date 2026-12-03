@@ -1,0 +1,19 @@
+services:
+  hub:
+    image: selenium/hub:4.54.0-20261124
+    ports:
+      - "4444:4444"
+
+  chrome:
+    image: selenium/node-chrome:4.54.0-20261124
+    shm_size: 2gb
+    depends_on:
+      - hub
+    environment:
+      SE_EVENT_BUS_HOST: hub
+      SE_NODE_MAX_SESSIONS: ${GRID_CHROME_SESSIONS:-4}
+      SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'
+      LANGUAGE: fr_FR:fr
+      LANG: fr_FR.UTF-8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

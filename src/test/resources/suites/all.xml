@@ -1,0 +1,8 @@
+<!-- src/test/resources/suites/all.xml -->
+<suite name="Suite" parallel="methods" thread-count="3">
+    <test name="Tests E2E">
+        <classes>
+            <class name="fr.hesias.tests.SearchTest"/>
+        </classes>
+    </test>
+</suite>
