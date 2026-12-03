@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chrome, firefox]
+        browser: [chrome, firefox, edge, opera, brave]
     steps:
       - name: Récupérer le projet
         uses: actions/checkout@v4
@@ -105,7 +105,7 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           GRID_CHROME_SESSIONS: '2'
           GRID_FIREFOX_SESSIONS: '2'
-        run: docker compose -p momentjeux-grid -f grid.yaml up -d hub "$BROWSER"
+        run: docker compose -p momentjeux-grid -f grid.yaml up -d --build hub "$BROWSER"
 
       - name: Attendre que le navigateur soit disponible
         env:
@@ -116,8 +116,10 @@ jobs:
           import json, sys
           value = json.load(sys.stdin)["value"]
           browser = sys.argv[1]
+          expected = "MicrosoftEdge" if browser == "edge" else browser
           available = any(node["availability"] == "UP" and any(
-              slot["stereotype"]["browserName"] == browser
+              (slot["stereotype"].get("custom:browser") == browser if browser in ("chrome", "opera", "brave")
+               else slot["stereotype"]["browserName"] == expected and not slot["stereotype"].get("custom:browser"))
               for slot in node["slots"]
           ) for node in value["nodes"])
           sys.exit(0 if value["ready"] and available else 1)
@@ -143,6 +145,6 @@ jobs:
           path: target/allure-results/
           if-no-files-found: warn
 
-      # Les trois jobs ne publient pas sur gh-pages : leurs écritures simultanées
+      # Les jobs ne publient pas tous sur gh-pages : leurs écritures simultanées
       # sur la même branche pourraient se concurrencer et écraser les rapports.
       # Seul le job test publie ; les résultats Grid sont conservés en artefacts.

@@ -13,6 +13,7 @@ services:
       SE_EVENT_BUS_HOST: hub
       SE_NODE_MAX_SESSIONS: ${GRID_CHROME_SESSIONS:-4}
       SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'
+      SE_NODE_STEREOTYPE_EXTRA: '{"custom:browser":"chrome"}'
       LANGUAGE: fr_FR:fr
       LANG: fr_FR.UTF-8
     extra_hosts:
@@ -27,6 +28,53 @@ services:
       SE_EVENT_BUS_HOST: hub
       SE_NODE_MAX_SESSIONS: ${GRID_FIREFOX_SESSIONS:-2}
       SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'
+      LANGUAGE: fr_FR:fr
+      LANG: fr_FR.UTF-8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  edge:
+    image: selenium/node-edge:4.54.0-20261124
+    shm_size: 2gb
+    depends_on: [hub]
+    environment:
+      SE_EVENT_BUS_HOST: hub
+      SE_NODE_MAX_SESSIONS: ${GRID_EDGE_SESSIONS:-2}
+      SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'
+      LANGUAGE: fr_FR:fr
+      LANG: fr_FR.UTF-8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  brave:
+    build:
+      context: ./docker/selenium-chromium
+      args: {BROWSER: brave}
+    shm_size: 2gb
+    depends_on: [hub]
+    environment:
+      SE_EVENT_BUS_HOST: hub
+      SE_NODE_MAX_SESSIONS: ${GRID_BRAVE_SESSIONS:-2}
+      SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'
+      SE_NODE_STEREOTYPE_EXTRA: '{"custom:browser":"brave"}'
+      SE_BROWSER_BINARY_LOCATION: /usr/bin/brave-browser
+      LANGUAGE: fr_FR:fr
+      LANG: fr_FR.UTF-8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  opera:
+    build:
+      context: ./docker/selenium-chromium
+      args: {BROWSER: opera}
+    shm_size: 2gb
+    depends_on: [hub]
+    environment:
+      SE_EVENT_BUS_HOST: hub
+      SE_NODE_MAX_SESSIONS: ${GRID_OPERA_SESSIONS:-2}
+      SE_NODE_OVERRIDE_MAX_SESSIONS: 'true'
+      SE_NODE_STEREOTYPE_EXTRA: '{"custom:browser":"opera"}'
+      SE_BROWSER_BINARY_LOCATION: /usr/bin/opera
       LANGUAGE: fr_FR:fr
       LANG: fr_FR.UTF-8
     extra_hosts:

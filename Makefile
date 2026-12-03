@@ -46,7 +46,7 @@ ar:
 	JAVA_TOOL_OPTIONS="-Djava.net.preferIPv4Stack=true" ./mvnw allure:serve
 
 grid-up:
-	docker compose -p momentjeux-grid -f grid.yaml up -d
+	docker compose -p momentjeux-grid -f grid.yaml up -d --build
 
 grid-down:
 	docker compose -p momentjeux-grid -f grid.yaml down

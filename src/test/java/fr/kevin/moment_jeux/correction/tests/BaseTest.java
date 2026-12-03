@@ -11,6 +11,8 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.MutableCapabilities;
@@ -54,16 +56,33 @@ public abstract class BaseTest {
     @BeforeEach
     public void setUp() throws Exception {
         String browser = System.getenv().getOrDefault("BROWSER", "chrome").trim().toLowerCase(Locale.ROOT);
+        String gridUrl = System.getenv("GRID_URL");
         boolean headless = "true".equalsIgnoreCase(System.getenv("HEADLESS"));
         MutableCapabilities options;
-        if (browser.equals("chrome")) {
+        if (browser.equals("chrome") || browser.equals("brave") || browser.equals("opera")) {
             ChromeOptions chrome = new ChromeOptions();
+            if (browser.equals("chrome") && gridUrl != null && !gridUrl.isBlank()) {
+                chrome.setCapability("custom:browser", "chrome");
+            }
+            if (browser.equals("brave") || browser.equals("opera")) {
+                chrome.setCapability("custom:browser", browser);
+                chrome.setBinary(browser.equals("brave") ? "/usr/bin/brave-browser" : "/usr/bin/opera");
+                // Les images personnalisées fonctionnent sous l'utilisateur seluser dans Docker.
+                chrome.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu");
+            }
             chrome.setExperimentalOption("prefs", Map.of("profile.password_manager_leak_detection", false));
             chrome.addArguments("--window-size=1920,1080", "--lang=fr-FR");
             if (headless) {
                 chrome.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage");
             }
             options = chrome;
+        } else if (browser.equals("edge")) {
+            EdgeOptions edge = new EdgeOptions();
+            edge.addArguments("--window-size=1920,1080", "--lang=fr-FR");
+            if (headless) {
+                edge.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage");
+            }
+            options = edge;
         } else if (browser.equals("firefox")) {
             FirefoxOptions firefox = new FirefoxOptions();
             firefox.addPreference("intl.accept_languages", "fr-FR,fr");
@@ -74,26 +93,31 @@ public abstract class BaseTest {
             }
             options = firefox;
         } else {
-            throw new IllegalArgumentException("BROWSER doit être chrome ou firefox : " + browser);
+            throw new IllegalArgumentException("BROWSER doit être chrome, firefox, edge, brave ou opera : " + browser);
         }
-        String gridUrl = System.getenv("GRID_URL");
         if (gridUrl == null || gridUrl.isBlank()) {
-            driver = browser.equals("chrome")
-                    ? new ChromeDriver((ChromeOptions) options)
-                    : new FirefoxDriver((FirefoxOptions) options);
+            if (browser.equals("brave") || browser.equals("opera")) {
+                throw new IllegalArgumentException("Brave et Opera sont configurés pour la Grid : définir GRID_URL.");
+            }
+            driver = switch (browser) {
+                case "chrome" -> new ChromeDriver((ChromeOptions) options);
+                case "firefox" -> new FirefoxDriver((FirefoxOptions) options);
+                case "edge" -> new EdgeDriver((EdgeOptions) options);
+                default -> throw new IllegalArgumentException("Navigateur inconnu : " + browser);
+            };
         } else {
             RemoteWebDriver remoteDriver = new RemoteWebDriver(URI.create(gridUrl).toURL(), options);
             remoteDriver.setFileDetector(new LocalFileDetector());
             driver = remoteDriver;
         }
-        writeAllureEnvironment((RemoteWebDriver) driver, gridUrl);
+        writeAllureEnvironment((RemoteWebDriver) driver, gridUrl, browser);
     }
 
-    private static synchronized void writeAllureEnvironment(RemoteWebDriver browser, String gridUrl) throws Exception {
+    private static synchronized void writeAllureEnvironment(RemoteWebDriver browser, String gridUrl, String browserName) throws Exception {
         Path results = Path.of(System.getProperty("allure.results.directory", "target/allure-results"));
         Files.createDirectories(results);
         Properties environment = new Properties();
-        environment.setProperty("Navigateur", browser.getCapabilities().getBrowserName());
+        environment.setProperty("Navigateur", browserName);
         environment.setProperty("Version", browser.getCapabilities().getBrowserVersion());
         environment.setProperty("Grid", gridUrl == null || gridUrl.isBlank() ? "Local" : gridUrl);
         try (OutputStream output = Files.newOutputStream(results.resolve("environment.properties"))) {

@@ -100,16 +100,25 @@ make db-test              # réinitialise la base de test
 make grid-login           # LoginTest, sans parallélisme
 make grid-test GRID_THREADS=4
 make grid-test BROWSER=firefox GRID_THREADS=4
+make grid-test BROWSER=edge GRID_THREADS=2
+make grid-test BROWSER=opera GRID_THREADS=2
+make grid-test BROWSER=brave GRID_THREADS=2
 make grid-down
 ```
 
 La console est disponible sur http://localhost:4444. La Grid utilise quatre
 sessions Chrome et deux sessions Firefox par défaut ; pour expérimenter avec
 deux places Chrome, démarrer avec `GRID_CHROME_SESSIONS=2 make grid-up`.
-Le navigateur par défaut est Chrome ; `BROWSER=firefox` sélectionne Firefox.
+Le navigateur par défaut est Chrome ; `BROWSER` permet aussi de sélectionner
+`firefox`, `edge`, `opera` ou `brave`. La première commande `make grid-up`
+construit les images personnalisées Opera et Brave, ce qui prend plus de temps
+et télécharge leurs paquets. Ces deux images sont prévues pour Linux amd64 ;
+elles installent ChromeDriver selon la version Chromium du navigateur.
+Les numéros de version renvoyés par WebDriver pour Opera et Brave correspondent
+à leur moteur Chromium. Pour ces deux navigateurs, les tests utilisent la Grid.
 Les commandes de test configurent
 `GRID_URL`, `BASE_URL` et IPv4 pour Docker Desktop avec WSL. Sans `GRID_URL`,
-les tests utilisent le navigateur local choisi, qui doit être installé.
+Chrome, Firefox et Edge utilisent le navigateur local, qui doit être installé.
 Le rapport Allure indique le navigateur, sa version et l'adresse de la Grid.
 Pour obtenir un rapport correspondant à une seule exécution, effacer les anciens
 résultats générés avant de relancer les tests avec `./mvnw clean`.
@@ -128,7 +137,7 @@ autres attendent dans la file. Ces mesures individuelles incluent le coût de
 démarrage et ne suffisent pas à comparer précisément les performances.
 
 Le workflow GitHub Actions exécute aussi les tests sur la Grid avec une matrice
-Chrome/Firefox. Chaque job Grid fournit un artefact `allure-results-grid-<navigateur>` ;
+Chrome/Firefox/Edge/Opera/Brave. Chaque job Grid fournit un artefact `allure-results-grid-<navigateur>` ;
 seul le job sans Grid publie sur GitHub Pages.
 
 Durées CI à relever après le prochain lancement dans l'onglet Actions :
@@ -138,6 +147,9 @@ Durées CI à relever après le prochain lancement dans l'onglet Actions :
 | Sans Grid | À relever |
 | Grid Chrome | À relever |
 | Grid Firefox | À relever |
+| Grid Edge | À relever |
+| Grid Opera | À relever |
+| Grid Brave | À relever |
 
 La durée totale inclut l'installation, le démarrage des conteneurs et des
 tests : le parallélisme ne garantit donc pas à lui seul un job plus rapide.
