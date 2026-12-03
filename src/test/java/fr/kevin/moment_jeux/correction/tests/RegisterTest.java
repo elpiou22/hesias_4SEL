@@ -81,4 +81,15 @@ public class RegisterTest extends BaseTest {
                 .submitExpectingErrors().getNicknameError();
         assertTrue(error.startsWith("Le pseudo doit contenir entre 3 et 30 caractères"));
     }
+
+    @Test
+    @Story("Inscription avec un pseudo existant")
+    void testRegisterWithExistingNickname() {
+        String email = "test-" + UUID.randomUUID() + "@example.com";
+        LoginPage login = new RegisterPage(driver).open()
+                .fillForm("admin", email, "10102000", PASSWORD).submit();
+        assertTrue(login.getFlashMessage().contains("Votre compte a été créé avec succès !"));
+        assertTrue(login.loginExpectingError("admin", PASSWORD).getErrorMessage().contains("Identifiants sont incorrects"));
+        assertEquals("admin", login.loginAs("admin", "123").getLoggedUserName());
+    }
 }

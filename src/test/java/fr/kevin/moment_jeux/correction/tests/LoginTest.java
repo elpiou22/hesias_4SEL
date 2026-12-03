@@ -55,20 +55,11 @@ public class LoginTest extends BaseTest {
 
     @Test // 2.1
     public void testLoginFormElements() {
-//        LoginPage lp = new LoginPage(driver)
-//                .open();
-//
-//        WebElement username = waitUntil(By.name("username"));
-//        assertTrue(username.isDisplayed());
-//        assertEquals("Pseudo ou email", username.getDomAttribute("placeholder"));
-//
-//        WebElement password = waitUntil(By.name("password"));
-//        assertEquals("password", password.getDomAttribute("type"));
-//
-//        WebElement title = waitUntil(By.tagName("h1"));
-//        assertEquals("Se connecter", title.getText());
-//
-//        assertTrue(waitUntil(By.partialLinkText("S'inscrire")).isDisplayed());
+        LoginPage lp = new LoginPage(driver).open();
+        assertEquals("Pseudo ou email", lp.getUsernamePlaceholder());
+        assertEquals("password", lp.getPasswordFieldType());
+        assertEquals("Se connecter", lp.getHeading());
+        assertTrue(lp.hasRegisterLink());
     }
 
     @Test // 3.2
@@ -89,7 +80,7 @@ public class LoginTest extends BaseTest {
     public void testLoginWithEmail() {
         String loggedUser = new LoginPage(driver)
                 .open()
-                .loginAs("admin", "123")
+                .loginWithEnter("admin@gmail.com", "123")
                 .getLoggedUserName();
 
         assertTrue(loggedUser.contains("admin"));
@@ -116,6 +107,8 @@ public class LoginTest extends BaseTest {
                 .loginAs("admin", "123")
                 .logout();
 
+        assertTrue(lp.isDisplayed());
+        new GameListPage(driver).open();
         assertTrue(lp.isDisplayed());
     }
 

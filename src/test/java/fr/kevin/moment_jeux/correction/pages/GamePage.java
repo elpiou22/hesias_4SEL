@@ -62,6 +62,18 @@ public class GamePage extends AuthenticatedPage {
         return this;
     }
 
+    public boolean canAddReview() {
+        return isPresent(openReviewFormButton);
+    }
+
+    public void goToReviews() {
+        click(By.cssSelector(".breadcrumb a[href='#game-reviews']"));
+    }
+
+    public String getReviewsHeading() {
+        return getText(By.cssSelector("#game-reviews h1"));
+    }
+
     public GamePage addReview(String description, String rating) {
         type(reviewDescription, description);
         type(reviewRating, rating);
