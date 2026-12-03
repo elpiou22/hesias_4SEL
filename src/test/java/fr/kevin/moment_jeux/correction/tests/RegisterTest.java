@@ -11,7 +11,9 @@ import io.qameta.allure.Story;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Feature("Inscription")
@@ -54,5 +56,25 @@ public class RegisterTest extends BaseTest {
                 .getLoggedUserName();
 
         assertTrue(loggedUser.contains(NICKNAME));
+    }
+
+    @Test
+    @Story("Un utilisateur s'inscrit")
+    @Description("Le formulaire vide affiche les messages d'erreur obligatoires.")
+    void testRegisterWithEmptyForm() {
+        List<String> errors = new RegisterPage(driver).open()
+                .submitExpectingErrors().getErrorMessages();
+        assertEquals(4, errors.size());
+        assertTrue(errors.contains("Le pseudo est obligatoire"));
+    }
+
+    @Test
+    @Story("Un utilisateur s'inscrit")
+    @Description("Un pseudo invalide provoque un message d'erreur.")
+    void testRegisterWithInvalidNickname() {
+        String error = new RegisterPage(driver).open()
+                .fillForm("é", "invalid@test.fr", "10102000", "123")
+                .submitExpectingErrors().getNicknameError();
+        assertTrue(error.startsWith("Le pseudo doit contenir entre 3 et 30 caractères"));
     }
 }

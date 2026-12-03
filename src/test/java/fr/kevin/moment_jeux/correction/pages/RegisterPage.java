@@ -5,6 +5,7 @@ import org.openqa.selenium.WebDriver;
 import io.qameta.allure.Param;
 import io.qameta.allure.Step;
 import io.qameta.allure.model.Parameter;
+import java.util.List;
 
 public class RegisterPage extends BasePage {
 
@@ -52,9 +53,18 @@ public class RegisterPage extends BasePage {
     }
 
     // Envoie un formulaire invalide
-    @Step("Préparer le formulaire d'inscription invalide")
+    @Step("Envoyer le formulaire d'inscription invalide")
     public RegisterPage submitExpectingErrors(){
-        return fillForm("test", "test", "10102000", "test");
+        clickAndWaitReload(submit);
+        return this;
+    }
+
+    public List<String> getErrorMessages() {
+        return getTexts(By.cssSelector(".invalid-feedback"));
+    }
+
+    public String getNicknameError() {
+        return getText(By.id("nickname.errors"));
     }
 
 }
